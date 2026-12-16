@@ -1,0 +1,103 @@
+// Penitipan Helm Kampus
+#include <iostream>
+#include <string>
+#include <fstream>
+using namespace std;
+
+const int RAK = 10, TARIF = 2000;
+
+struct Helm {
+    string pemilik;      // "-" artinya rak kosong
+};
+
+int bacaAngka(string pesan, int minimal, int maksimal) {
+    int x;
+    while (true) {
+        cout << pesan;
+        if (cin >> x && x >= minimal && x <= maksimal) return x;
+        if (cin.eof()) return minimal;
+        cout << "Angka harus " << minimal << " sampai " << maksimal << endl;
+        cin.clear();
+        cin.ignore(10000, '\n');
+    }
+}
+
+// rekursif: mencari nomor rak kosong
+int cariKosong(const Helm rak[], int i) {
+    if (i == RAK) return -1;                  // base case: penuh
+    if (rak[i].pemilik == "-") return i;      // base case: ketemu
+    return cariKosong(rak, i + 1);
+}
+
+void titip(Helm rak[]) {
+    int i = cariKosong(rak, 0);
+    if (i == -1) {
+        cout << "Rak penuh!" << endl;
+        return;
+    }
+    cout << "Nama pemilik: ";
+    cin >> ws;
+    getline(cin, rak[i].pemilik);
+    cout << "Helm disimpan di rak " << i + 1 << endl;
+}
+
+// pointer: mengosongkan rak yang dipilih
+void ambil(Helm *h) {
+    if (h->pemilik == "-") {
+        cout << "Rak itu kosong." << endl;
+        return;
+    }
+    int hari = bacaAngka("Lama titip (hari): ", 1, 30);
+    cout << "Helm milik " << h->pemilik << " diambil. Bayar Rp"
+         << hari * TARIF << endl;
+    h->pemilik = "-";
+}
+
+void lihat(const Helm rak[]) {
+    for (int i = 0; i < RAK; i++) {
+        cout << "Rak " << i + 1 << " : " << rak[i].pemilik << endl;
+    }
+}
+
+void simpan(const Helm rak[]) {
+    ofstream file("helm.txt");
+    for (int i = 0; i < RAK; i++) file << rak[i].pemilik << endl;
+    file.close();
+}
+
+void muat(Helm rak[]) {
+    for (int i = 0; i < RAK; i++) rak[i].pemilik = "-";
+    ifstream file("helm.txt");
+    string nama;
+    for (int i = 0; i < RAK && getline(file, nama); i++) rak[i].pemilik = nama;
+    file.close();
+}
+
+int main() {
+    Helm rak[RAK];
+    int menu;
+    muat(rak);
+
+    do {
+        cout << "\n=== PENITIPAN HELM ===\n1. Titip helm\n2. Ambil helm\n"
+             << "3. Lihat rak\n0. Keluar\n";
+        menu = bacaAngka("Pilih: ", 0, 3);
+
+        switch (menu) {
+        case 1:
+            titip(rak);
+            simpan(rak);
+            break;
+        case 2: {
+            int nomor = bacaAngka("Nomor rak (1-10): ", 1, RAK);
+            ambil(&rak[nomor - 1]);
+            simpan(rak);
+            break;
+        }
+        case 3:
+            lihat(rak);
+            break;
+        }
+    } while (menu != 0);
+    return 0;
+}
